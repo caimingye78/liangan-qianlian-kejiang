@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>连杆牵连运动互动课件</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --paper:#fbfbf8;
+        --grid:rgba(38,84,140,.10);
+        --ink:#1d2733;
+        --ink-soft:#48586a;
+        --line:#d8dee6;
+        --panel:#ffffff;
+        --red:#c23a24;
+        --red-soft:rgba(194,58,36,.08);
+        --blue:#1f5fa8;
+        --teal:#0d7a68;
+        --amber:#b97d10;
+        --shadow:0 1px 2px rgba(20,35,55,.06),0 8px 24px rgba(20,35,55,.06);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --paper:#10151d;
+          --grid:rgba(140,180,230,.08);
+          --ink:#ece9e0;
+          --ink-soft:#a9b4c2;
+          --line:#2b3646;
+          --panel:#171e29;
+          --red:#ff7a5c;
+          --red-soft:rgba(255,122,92,.10);
+          --blue:#6db1f2;
+          --teal:#3ec9ae;
+          --amber:#e5b95c;
+          --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        color:var(--ink);
+        font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+        background:
+          linear-gradient(var(--grid) 1px,transparent 1px),
+          linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+          var(--paper);
+        background-size:28px 28px,28px 28px,auto;
+        line-height:1.75;
+        font-size:16px;
+      }
+      .wrap{ max-width:1060px; margin:0 auto; padding:0 20px 72px; }
+      h1,h2,h3{ font-family:"Songti SC","STSongti","STSong","SimSun","Noto Serif SC",serif; line-height:1.3; }
+      .hero{ padding:52px 0 8px; }
+      .hero .q{
+        font-size:15px; color:var(--ink-soft); margin:0 0 10px;
+      }
+      .hero h1{ font-size:clamp(30px,5.4vw,46px); font-weight:900; margin:0 0 14px; letter-spacing:.01em; }
+      .hero h1 .hl{ color:var(--red); box-shadow:inset 0 -0.42em 0 var(--red-soft); }
+      .hero p.lede{ font-size:17px; max-width:44em; margin:0; color:var(--ink); }
+      .hero .verdict{
+        margin-top:22px; border:1.5px solid var(--ink); border-radius:6px;
+        padding:14px 18px; background:var(--panel); box-shadow:var(--shadow);
+        font-size:16px;
+      }
+      .hero .verdict b{ color:var(--red); }
+      nav.toc{ display:flex; flex-wrap:wrap; gap:8px; margin:26px 0 4px; }
+      nav.toc a{
+        display:inline-flex; align-items:center; min-height:40px; padding:6px 14px;
+        border:1px solid var(--line); border-radius:999px; background:var(--panel);
+        color:var(--ink); text-decoration:none; font-size:14px; font-weight:500;
+      }
+      nav.toc a:hover{ border-color:var(--ink-soft); }
+      section{ margin-top:56px; }
+      .sec-head{ display:flex; gap:16px; align-items:baseline; margin-bottom:6px; }
+      .sec-no{
+        font-family:"Songti SC","STSongti","STSong","SimSun","Noto Serif SC",serif; font-weight:900; font-size:30px; color:var(--red);
+        flex:none; line-height:1;
+      }
+      .sec-head h2{ font-size:clamp(22px,3.6vw,30px); font-weight:900; margin:0; }
+      .sec-sub{ color:var(--ink-soft); margin:2px 0 18px 0; max-width:46em; }
+      @media (min-width:760px){ .sec-sub{ margin-left:48px; } }
+      p{ max-width:46em; }
+      .key{
+        border-left:3px solid var(--red); background:var(--red-soft);
+        padding:12px 16px; border-radius:0 6px 6px 0; margin:18px 0; max-width:46em;
+      }
+      .key b{ color:var(--red); }
+      .formula{
+        font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+        background:var(--panel); border:1px solid var(--line); border-radius:6px;
+        padding:10px 16px; display:inline-block; margin:6px 0; font-size:16px;
+      }
+      .lab{
+        background:var(--panel); border:1px solid var(--line); border-radius:10px;
+        box-shadow:var(--shadow); overflow:hidden; margin-top:14px;
+      }
+      .lab-grid{ display:grid; grid-template-columns:1fr; }
+      @media (min-width:880px){
+        .lab-grid{ grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr); }
+      }
+      .stage{ position:relative; background:
+          linear-gradient(var(--grid) 1px,transparent 1px),
+          linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+        background-size:28px 28px; }
+      .stage canvas{ display:block; width:100%; height:auto; touch-action:none; }
+      .panel{ padding:18px 20px 20px; border-top:1px solid var(--line); }
+      @media (min-width:880px){ .panel{ border-top:none; border-left:1px solid var(--line); } }
+      .panel h3{ margin:0 0 10px; font-size:17px; }
+      .ctl{ margin:14px 0; }
+      .ctl label{ display:flex; justify-content:space-between; font-size:14px; font-weight:500; margin-bottom:2px; }
+      .ctl label output{ font-family:ui-monospace,Menlo,monospace; color:var(--red); font-weight:700; }
+      input[type="range"]{ width:100%; accent-color:var(--red); height:36px; }
+      .btnrow{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+      button{
+        font:inherit; font-size:14px; font-weight:500; cursor:pointer;
+        border:1px solid var(--line); background:var(--paper); color:var(--ink);
+        border-radius:8px; padding:8px 14px; min-height:40px;
+      }
+      button:hover{ border-color:var(--ink-soft); }
+      button.on{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+      button.danger.on{ background:var(--red); border-color:var(--red); color:#fff; }
+      .readout{ font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:14px; line-height:2; }
+      .readout .row{ display:flex; justify-content:space-between; gap:10px; border-bottom:1px dashed var(--line); }
+      .readout .row:last-child{ border-bottom:none; }
+      .dot{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:7px; vertical-align:baseline; }
+      .eq-ok{ color:var(--teal); font-weight:700; }
+      .eq-bad{ color:var(--red); font-weight:700; }
+      .hint{ font-size:13.5px; color:var(--ink-soft); margin-top:10px; line-height:1.6; }
+      .eqbar{ margin:12px 0 4px; }
+      .eqbar .lab-row{ display:flex; align-items:center; gap:10px; font-size:13px; margin:6px 0; }
+      .eqbar .lab-row span{ width:118px; flex:none; font-family:ui-monospace,Menlo,monospace; }
+      .eqbar .track{ flex:1; height:14px; background:var(--grid); border-radius:3px; position:relative; overflow:hidden; }
+      .eqbar .fill{ position:absolute; inset:0 auto 0 0; border-radius:3px; transition:width .12s linear; }
+      ol.rules{ list-style:none; counter-reset:rule; padding:0; margin:18px 0; max-width:52em; }
+      ol.rules li{
+        counter-increment:rule; position:relative; padding:14px 16px 14px 58px;
+        border:1px solid var(--line); border-radius:8px; background:var(--panel);
+        margin-bottom:10px; box-shadow:var(--shadow);
+      }
+      ol.rules li::before{
+        content:counter(rule); position:absolute; left:16px; top:12px;
+        font-family:"Songti SC","STSongti","STSong","SimSun","Noto Serif SC",serif; font-weight:900; font-size:24px; color:var(--red);
+      }
+      ol.rules b{ display:block; font-size:16.5px; margin-bottom:2px; }
+      ol.rules span{ color:var(--ink-soft); font-size:15px; }
+      .quiz{ border:1px solid var(--line); border-radius:8px; background:var(--panel); padding:16px 18px; margin-bottom:12px; box-shadow:var(--shadow); max-width:52em; }
+      .quiz p{ margin:0 0 8px; }
+      .quiz .ans{ display:none; margin-top:10px; padding:10px 14px; background:var(--red-soft); border-radius:6px; font-size:15px; }
+      .quiz .ans.show{ display:block; }
+      .quiz .ans b{ color:var(--red); }
+      footer{ margin-top:64px; border-top:1px solid var(--line); padding-top:18px; color:var(--ink-soft); font-size:14px; }
+      .step-flow{ display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:16px 0; }
+      .step-flow .st{
+        flex:1 1 180px; border:1.5px dashed var(--ink-soft); border-radius:8px; padding:10px 14px; background:var(--panel);
+      }
+      .step-flow .st b{ color:var(--red); font-family:"Songti SC","STSongti","STSong","SimSun","Noto Serif SC",serif; }
+      .step-flow .arr{ align-self:center; color:var(--ink-soft); font-size:18px; flex:none; }
+      @media (max-width:560px){ .step-flow .arr{ display:none; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <p class="q">你问的两个问题:分运动按什么标准分?连杆牵连运动又是怎么回事?</p>
+        <h1>分运动没有标准答案,<br />但<span class="hl">连杆替你选了一个方向</span></h1>
+        <p class="lede">
+          先说结论:把一个运动拆成几个分运动,<b>大自然没有规定必须怎么拆</b>——唯一的硬规矩是平行四边形法则:
+          分出来的几个矢量加起来,必须严丝合缝地等于原来的那个。怎么拆,是你的自由。
+          但到了连杆问题里,情况变了:杆子不会伸长也不会缩短,这条"刚性"逼着你必须沿着杆的方向去拆。
+          下面三个实验台,自己动手拖一拖、滑一滑,比看十遍推导都清楚。
+        </p>
+        <div class="verdict">
+          一句话本质:<b>分解是人选的坐标自由,物理只认矢量叠加;而约束(绳、杆、斜面)出现时,约束的方向就是天然的分解方向。</b>
+        </div>
+        <nav class="toc">
+          <a href="#lab1">实验一 · 随便怎么分</a>
+          <a href="#lab2">实验二 · 平抛为什么爱水平竖直</a>
+          <a href="#lab3">实验三 · 梯子与连杆</a>
+          <a href="#quiz">自测三题</a>
+        </nav>
+      </header>
+      <section id="lab1">
+        <div class="sec-head"><span class="sec-no">壹</span><h2>分解是自由的:换个方向,分量全变,合量不变</h2></div>
+        <p class="sec-sub">
+          下面这支红色箭头是一个速度 <b>v</b>。拖动箭头尖端可以改变它;拖动滑杆可以旋转"分解方向"——
+          蓝、绿两支箭头是沿这对方向分出的两个分量。注意看:方向一转,两个分量大小全变,
+          但它们首尾相接(平行四边形)之后,永远落回 v 的尖端。
+        </p>
+        <div class="lab">
+          <div class="lab-grid">
+            <div class="stage"><canvas id="cv1" aria-label="矢量自由分解演示画布"></canvas></div>
+            <div class="panel">
+              <h3>控制台</h3>
+              <div class="btnrow">
+                <button data-phi="0">水平 / 竖直</button>
+                <button data-phi="45">斜 45°</button>
+                <button data-phi="30">斜 30°</button>
+                <button data-phi="-20">斜 −20°</button>
+              </div>
+              <div class="ctl">
+                <label>分解方向 φ <output id="phiOut">0°</output></label>
+                <input type="range" id="phi" min="-60" max="80" step="1" value="0" />
+              </div>
+              <div class="readout">
+                <div class="row"><span><i class="dot" style="background:var(--red)"></i>|v| 合速度</span><span id="rV">—</span></div>
+                <div class="row"><span><i class="dot" style="background:var(--blue)"></i>v₁ 沿方向一</span><span id="rV1">—</span></div>
+                <div class="row"><span><i class="dot" style="background:var(--teal)"></i>v₂ 沿方向二</span><span id="rV2">—</span></div>
+                <div class="row"><span>v₁ + v₂(横 / 纵)</span><span id="rSum">—</span></div>
+                <div class="row"><span>v 本身(横 / 纵)</span><span id="rOrig">—</span></div>
+                <div class="row"><span>两者相等?</span><span id="rEq" class="eq-ok">—</span></div>
+              </div>
+              <p class="hint">把 φ 转到任意角度,最后两行永远一模一样。这就是"只需平行四边形法则"的意思:法则保证不错,方向随你挑。</p>
+            </div>
+          </div>
+        </div>
+        <div class="key">
+          <b>本质一句话:</b>分运动不是物理定律,是记账方法。矢量本身不在乎你怎么记账,只要求账要平——分量之和 = 合量。
+        </div>
+      </section>
+      <section id="lab2">
+        <div class="sec-head"><span class="sec-no">贰</span><h2>那为什么课本总爱水平 + 竖直?因为那样最省事</h2></div>
+        <p class="sec-sub">
+          既然怎么分都对,为什么平抛运动人人都是水平、竖直地分?播放下面的平抛动画,切换两种分法对比:
+          水平/竖直分法里,一个分量<b>恒定不变</b>(匀速),另一个<b>均匀变大</b>(自由落体)——两个都是你闭着眼会算的运动。
+          换成沿 45° 分,两个分量<b>都在变</b>,而且互相纠缠。答案不会错,但你会被自己绕晕。
+        </p>
+        <div class="lab">
+          <div class="lab-grid">
+            <div class="stage"><canvas id="cv2" aria-label="平抛运动两种分法对比画布"></canvas></div>
+            <div class="panel">
+              <h3>控制台</h3>
+              <div class="btnrow">
+                <button id="btnPlay2">⏸ 暂停</button>
+                <button id="btnRe2">↺ 重播</button>
+              </div>
+              <div class="btnrow">
+                <button id="modeA" class="on">分法甲:水平 + 竖直</button>
+                <button id="modeB">分法乙:沿 45° 斜分</button>
+              </div>
+              <div class="readout">
+                <div class="row"><span id="c1Name">水平分量 vₓ</span><span id="c1Val">—</span></div>
+                <div class="row"><span id="c2Name">竖直分量 v_y</span><span id="c2Val">—</span></div>
+                <div class="row"><span>合速度 |v|</span><span id="cSumVal">—</span></div>
+              </div>
+              <p class="hint" id="modeNote">分法甲:水平方向没有力 → vₓ 恒为 6.0 m/s;竖直方向只有重力 → v_y 从 0 均匀增大。两个分运动各自独立、各自简单。</p>
+            </div>
+          </div>
+        </div>
+        <h3 style="margin-top:30px;">好分法的三条"偷懒原则"</h3>
+        <ol class="rules">
+          <li><b>沿力的方向分</b><span>力往哪儿推,就往哪儿分。重力竖直向下,所以平抛爱用水平/竖直——每个方向上的力一目了然,方程最干净。</span></li>
+          <li><b>沿约束的方向分</b><span>物体被斜面、绳子、杆子限制住时,沿约束方向和垂直约束方向分,约束条件会直接变成一条等式(下一节的主角)。</span></li>
+          <li><b>让每个分运动都变成你认识的简单运动</b><span>匀速、匀加速、自由落体……分完之后每一份都能一眼写出公式,这种分法就是好分法。标准不在自然里,在"算起来省不省事"里。</span></li>
+        </ol>
+      </section>
+      <section id="lab3">
+        <div class="sec-head"><span class="sec-no">叁</span><h2>连杆牵连:杆子不伸长,沿杆分量必须相等</h2></div>
+        <p class="sec-sub">
+          一架梯子靠墙滑落:顶端 A 只能竖直下滑,底端 B 只能水平外滑,两端速度方向完全不同。
+          但梯子是刚性的——它既不断、也不伸长。把 A、B 的速度都<b>投影到梯子方向</b>上看:
+          两个投影(虚线箭头)<b>永远等长</b>。若不等,差出来的那一截只能由"梯子伸长"来补,而它补不了。
+        </p>
+        <div class="step-flow">
+          <div class="st"><b>第一步</b><br />找到杆现在指的方向(梯子与地面的夹角 θ)。</div>
+          <div class="arr">→</div>
+          <div class="st"><b>第二步</b><br />把两端速度都拆成:沿杆一份 + 垂直杆一份。</div>
+          <div class="arr">→</div>
+          <div class="st"><b>第三步</b><br />沿杆的两份划等号,列方程求解。垂直的两份之差,就是杆在转动。</div>
+        </div>
+        <div class="lab">
+          <div class="lab-grid">
+            <div class="stage"><canvas id="cv3" aria-label="梯子连杆牵连运动演示画布"></canvas></div>
+            <div class="panel">
+              <h3>控制台</h3>
+              <div class="btnrow">
+                <button id="btnPlay3">▶ 播放滑落</button>
+                <button id="btnRe3">↺ 复位</button>
+                <button id="btnBreak" class="danger">⚠ 破坏实验:让沿杆分量不等</button>
+              </div>
+              <div class="ctl">
+                <label>底端 B 的速度 v_B <output id="vbOut">1.0 m/s</output></label>
+                <input type="range" id="vb" min="0.2" max="2.4" step="0.1" value="1.0" />
+              </div>
+              <div class="ctl">
+                <label>梯子位置(手动拖 θ) <output id="thOut">55°</output></label>
+                <input type="range" id="theta" min="18" max="80" step="0.5" value="55" />
+              </div>
+              <div class="readout">
+                <div class="row"><span>顶端速度 v_A(竖直)</span><span id="rVA">—</span></div>
+                <div class="row"><span>底端速度 v_B(水平)</span><span id="rVB">—</span></div>
+                <div class="row"><span>梯子长度 L</span><span id="rL">—</span></div>
+                <div class="row"><span>转动角速度 ω</span><span id="rW">—</span></div>
+              </div>
+              <div class="eqbar">
+                <div class="lab-row"><span>A 沿杆投影</span><div class="track"><div class="fill" id="barA" style="background:var(--blue)"></div></div><span id="barAv" style="width:64px;text-align:right">—</span></div>
+                <div class="lab-row"><span>B 沿杆投影</span><div class="track"><div class="fill" id="barB" style="background:var(--teal)"></div></div><span id="barBv" style="width:64px;text-align:right">—</span></div>
+              </div>
+              <p class="hint" id="breakNote">两条投影条永远一样长——这不是巧合,是"杆长不变"翻译成速度语言的样子:<span class="formula" style="margin:4px 0;">v_A · sinθ = v_B · cosθ</span></p>
+            </div>
+          </div>
+        </div>
+        <div class="key">
+          <b>和上一节的呼应:</b>分解方向本来是你的自由;但连杆问题里,杆子替你选好了一个天然方向——沿杆方向。
+          沿杆分,不是为了好看,是刚性约束逼出来的。垂直于杆的分量可以随便差,差多少,杆就转多快:ω =(v_A 沿垂直分量 + v_B 沿垂直分量)/ L。
+        </div>
+        <p>
+          推广开去,绳子也一样:绳不可伸长,所以绳两端物体<b>沿绳方向</b>的速度分量相等(比如定滑轮两侧、船拉小车问题)。
+          看到"杆"或"绳"连接两个物体,第一反应就是:把两端速度往杆(绳)上一投影,划等号。
+        </p>
+      </section>
+      <section id="quiz">
+        <div class="sec-head"><span class="sec-no">肆</span><h2>自测三题:动手算一下再看答案</h2></div>
+        <div class="quiz">
+          <p><b>题 1.</b> 一根杆的两端 A、B 运动。A 的速度沿杆方向的分量是 3 m/s,B 的速度方向与杆成 60° 角。B 的速度大小是多少?</p>
+          <button class="reveal">看答案</button>
+          <div class="ans">沿杆分量相等:B 的沿杆分量 = v_B·cos60° = 3 → <b>v_B = 6 m/s</b>。注意:相等的只是沿杆的那一份,不是速度本身。</div>
+        </div>
+        <div class="quiz">
+          <p><b>题 2.</b> 梯子与地面成 60°,底端以 2 m/s 向外滑。此刻顶端下滑的速度是多少?</p>
+          <button class="reveal">看答案</button>
+          <div class="ans">v_A·sin60° = v_B·cos60° → v_A = v_B·cot60° = 2 × (1/√3) ≈ <b>1.15 m/s</b>。再想一步:梯子越倒(θ 越小),cotθ 越大,顶端掉得越快——快落地时顶端速度会冲得很大。</div>
+        </div>
+        <div class="quiz">
+          <p><b>题 3.</b> 判断:"分运动必须沿水平和竖直方向分解,否则就是错的。"对吗?</p>
+          <button class="reveal">看答案</button>
+          <div class="ans"><b>错。</b>任何一对方向都能分解,只要分量合成后等于原矢量(平行四边形法则)。水平/竖直只是平抛里最省事的选择,不是规定。真正的"必须"只出现在有约束时:连杆必须看沿杆方向,因为约束藏在那个方向里。</div>
+        </div>
+      </section>
+      <footer>
+        记住两句话就够了:① 分解是自由,叠加是规矩;② 有杆有绳先投影,沿杆分量划等号。
+      </footer>
+    </div>
+    <script>
+      "use strict";
+      var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function setupCanvas(cv, designW, designH) {
+        var ctx = cv.getContext("2d");
+        function fit() {
+          var w = cv.clientWidth || designW;
+          var dpr = window.devicePixelRatio || 1;
+          cv.width = Math.round(w * dpr);
+          cv.height = Math.round(w * designH / designW * dpr);
+          cv.style.height = (w * designH / designW) + "px";
+          ctx.setTransform(cv.width / designW, 0, 0, cv.width / designW, 0, 0);
+        }
+        fit();
+        window.addEventListener("resize", function(){ fit(); if (cv._redraw) cv._redraw(); });
+        return ctx;
+      }
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+      function arrow(ctx, x1, y1, x2, y2, color, width) {
+        var ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width || 3;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        var h = 11;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - h * Math.cos(ang - 0.42), y2 - h * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - h * Math.cos(ang + 0.42), y2 - h * Math.sin(ang + 0.42));
+        ctx.closePath(); ctx.fill();
+      }
+      function dashedLine(ctx, x1, y1, x2, y2, color) {
+        ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      function label(ctx, text, x, y, color, size, align) {
+        ctx.fillStyle = color; ctx.font = "600 " + (size || 15) + "px sans-serif";
+        ctx.textAlign = align || "left"; ctx.textBaseline = "middle";
+        ctx.fillText(text, x, y);
+      }
+      (function () {
+        var cv = document.getElementById("cv1");
+        var W = 640, H = 430, OX = 110, OY = 320;
+        var ctx = setupCanvas(cv, W, H);
+        var v = { x: 300, y: 180 };
+        var phi = 0;
+        var dragging = false;
+        var SCALE = 60;
+        function toPx(p) { return { x: OX + p.x, y: OY - p.y }; }
+        function draw() {
+          var ink = cssVar("--ink"), soft = cssVar("--ink-soft"),
+              red = cssVar("--red"), blue = cssVar("--blue"), teal = cssVar("--teal"),
+              line = cssVar("--line");
+          ctx.clearRect(0, 0, W, H);
+          var pr = phi * Math.PI / 180;
+          var e1 = { x: Math.cos(pr), y: Math.sin(pr) };
+          var e2 = { x: -Math.sin(pr), y: Math.cos(pr) };
+          var a = v.x * e1.x + v.y * e1.y;
+          var b = v.x * e2.x + v.y * e2.y;
+          var v1 = { x: a * e1.x, y: a * e1.y };
+          var v2 = { x: b * e2.x, y: b * e2.y };
+          [[e1, blue], [e2, teal]].forEach(function (pair) {
+            var e = pair[0];
+            ctx.strokeStyle = line; ctx.lineWidth = 1.4; ctx.setLineDash([3, 6]);
+            ctx.beginPath();
+            ctx.moveTo(OX - e.x * 90, OY + e.y * 90);
+            ctx.lineTo(OX + e.x * 520, OY - e.y * 520);
+            ctx.stroke(); ctx.setLineDash([]);
+          });
+          ctx.strokeStyle = line; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(16, OY); ctx.lineTo(W - 14, OY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(OX, 14); ctx.lineTo(OX, H - 12); ctx.stroke();
+          var P0 = toPx({ x: 0, y: 0 }), P1 = toPx(v1), P2 = toPx(v), P3 = toPx({ x: v.x - v1.x + 0, y: v.y - v1.y });
+          dashedLine(ctx, P1.x, P1.y, P2.x, P2.y, soft);
+          dashedLine(ctx, toPx(v2).x, toPx(v2).y, P2.x, P2.y, soft);
+          arrow(ctx, P0.x, P0.y, P1.x, P1.y, blue, 4);
+          arrow(ctx, P0.x, P0.y, toPx(v2).x, toPx(v2).y, teal, 4);
+          arrow(ctx, P0.x, P0.y, P2.x, P2.y, red, 4.5);
+          ctx.fillStyle = red;
+          ctx.beginPath(); ctx.arc(P2.x, P2.y, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.beginPath(); ctx.arc(P2.x, P2.y, 4, 0, Math.PI * 2); ctx.fill();
+          label(ctx, "v", P2.x + 14, P2.y - 14, red, 17);
+          label(ctx, "v₁", P1.x + 10, P1.y + 16, blue, 15);
+          label(ctx, "v₂", toPx(v2).x - 8, toPx(v2).y - 16, teal, 15, "right");
+          label(ctx, "拖我", P2.x + 16, P2.y + 8, soft, 12.5);
+          function f(n) { return (n / SCALE).toFixed(2); }
+          document.getElementById("rV").textContent = f(Math.hypot(v.x, v.y));
+          document.getElementById("rV1").textContent = f(Math.abs(a));
+          document.getElementById("rV2").textContent = f(Math.abs(b));
+          var sx = (v1.x + v2.x) / SCALE, sy = (v1.y + v2.y) / SCALE;
+          document.getElementById("rSum").textContent = sx.toFixed(2) + " / " + sy.toFixed(2);
+          document.getElementById("rOrig").textContent = (v.x / SCALE).toFixed(2) + " / " + (v.y / SCALE).toFixed(2);
+          var ok = Math.abs(sx - v.x / SCALE) < 0.005 && Math.abs(sy - v.y / SCALE) < 0.005;
+          var eq = document.getElementById("rEq");
+          eq.textContent = ok ? "✓ 永远相等" : "…";
+          eq.className = ok ? "eq-ok" : "eq-bad";
+        }
+        cv._redraw = draw;
+        var slider = document.getElementById("phi"), out = document.getElementById("phiOut");
+        function setPhi(d) {
+          phi = d; slider.value = d; out.textContent = d + "°"; draw();
+        }
+        slider.addEventListener("input", function () { setPhi(parseFloat(slider.value)); });
+        document.querySelectorAll("[data-phi]").forEach(function (btn) {
+          btn.addEventListener("click", function () { setPhi(parseFloat(btn.getAttribute("data-phi"))); });
+        });
+        function posOf(ev) {
+          var r = cv.getBoundingClientRect();
+          return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height };
+        }
+        cv.addEventListener("pointerdown", function (ev) {
+          var p = posOf(ev), tip = toPx(v);
+          if (Math.hypot(p.x - tip.x, p.y - tip.y) < 34) { dragging = true; cv.setPointerCapture(ev.pointerId); }
+        });
+        cv.addEventListener("pointermove", function (ev) {
+          if (!dragging) return;
+          var p = posOf(ev);
+          v.x = Math.max(-70, Math.min(430, p.x - OX));
+          v.y = Math.max(-90, Math.min(280, -(p.y - OY)));
+          if (Math.hypot(v.x, v.y) < 40) { v.x = 40; }
+          draw();
+        });
+        cv.addEventListener("pointerup", function () { dragging = false; });
+        cv.addEventListener("pointercancel", function () { dragging = false; });
+        draw();
+      })();
+      (function () {
+        var cv = document.getElementById("cv2");
+        var W = 640, H = 400;
+        var ctx = setupCanvas(cv, W, H);
+        var mode = "A";
+        var playing = !REDUCED, t = 0, last = null;
+        var X0 = 70, YTOP = 90, GROUND = 340, SC = 34;
+        var H0 = (GROUND - YTOP) / SC;
+        var VX = 6, G = 9.8;
+        var T = Math.sqrt(2 * H0 / G);
+        var trail = [];
+        var btnPlay = document.getElementById("btnPlay2");
+        btnPlay.textContent = playing ? "⏸ 暂停" : "▶ 播放";
+        function state(tt) {
+          return { x: VX * tt, y: 0.5 * G * tt * tt, vx: VX, vy: G * tt };
+        }
+        function draw() {
+          var ink = cssVar("--ink"), soft = cssVar("--ink-soft"),
+              red = cssVar("--red"), blue = cssVar("--blue"), teal = cssVar("--teal"),
+              line = cssVar("--line"), amber = cssVar("--amber");
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = line;
+          ctx.fillRect(0, YTOP - 6, X0 + 6, 6);
+          ctx.fillRect(0, GROUND, W, 4);
+          for (var gx = 8; gx < W; gx += 26) {
+            ctx.beginPath(); ctx.moveTo(gx, GROUND + 4); ctx.lineTo(gx - 8, GROUND + 14); ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke();
+          }
+          label(ctx, "抛出点", 8, YTOP - 22, soft, 12.5);
+          var s = state(t);
+          var px = X0 + s.x * SC, py = YTOP + s.y * SC;
+          ctx.strokeStyle = soft; ctx.lineWidth = 1.6; ctx.setLineDash([4, 5]);
+          ctx.beginPath();
+          for (var i = 0; i <= 60; i++) {
+            var st = state(T * i / 60);
+            var qx = X0 + st.x * SC, qy = YTOP + st.y * SC;
+            if (i === 0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
+          }
+          ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = soft;
+          trail.forEach(function (p) { ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill(); });
+          ctx.fillStyle = ink;
+          ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+          var ASC = 9;
+          if (mode === "A") {
+            arrow(ctx, px, py, px + s.vx * ASC, py, blue, 3.5);
+            if (s.vy > 0.15) arrow(ctx, px, py, px, py + s.vy * ASC, teal, 3.5);
+            arrow(ctx, px, py, px + s.vx * ASC, py + s.vy * ASC, red, 3);
+            label(ctx, "vₓ 恒定", px + s.vx * ASC + 6, py - 12, blue, 13);
+            if (s.vy > 0.15) label(ctx, "v_y 变大", px + 8, py + s.vy * ASC, teal, 13);
+            document.getElementById("c1Name").textContent = "水平分量 vₓ";
+            document.getElementById("c2Name").textContent = "竖直分量 v_y";
+            document.getElementById("c1Val").textContent = s.vx.toFixed(2) + " m/s(不变)";
+            document.getElementById("c2Val").textContent = s.vy.toFixed(2) + " m/s";
+          } else {
+            var r = Math.PI / 4, c = Math.cos(r), sn = Math.sin(r);
+            var vx = s.vx, vy = s.vy;
+            var a1 = (vx + vy) / Math.SQRT2;
+            var a2 = (-vx + vy) / Math.SQRT2;
+            var d1 = { x: c, y: sn }, d2 = { x: -c, y: sn };
+            arrow(ctx, px, py, px + a1 * ASC * d1.x, py + a1 * ASC * d1.y, blue, 3.5);
+            if (Math.abs(a2) > 0.15) arrow(ctx, px, py, px + a2 * ASC * d2.x, py + a2 * ASC * d2.y, teal, 3.5);
+            arrow(ctx, px, py, px + vx * ASC, py + vy * ASC, red, 3);
+            label(ctx, "分量一(变)", px + a1 * ASC * d1.x + 4, py + a1 * ASC * d1.y + 14, blue, 13);
+            label(ctx, "分量二(也变)", px + a2 * ASC * d2.x - 6, py + a2 * ASC * d2.y + 14, teal, 13, "right");
+            document.getElementById("c1Name").textContent = "沿 45° 分量一";
+            document.getElementById("c2Name").textContent = "沿 135° 分量二";
+            document.getElementById("c1Val").textContent = a1.toFixed(2) + " m/s";
+            document.getElementById("c2Val").textContent = a2.toFixed(2) + " m/s";
+          }
+          document.getElementById("cSumVal").textContent = Math.hypot(s.vx, s.vy).toFixed(2) + " m/s";
+          label(ctx, "t = " + t.toFixed(2) + " s", W - 14, 24, soft, 13, "right");
+        }
+        cv._redraw = draw;
+        function loop(ts) {
+          if (!playing) { last = null; return; }
+          if (last == null) last = ts;
+          var dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+          t += dt;
+          var s = state(t);
+          trail.push({ x: X0 + s.x * SC, y: YTOP + s.y * SC });
+          if (trail.length > 90) trail.shift();
+          if (t >= T) { t = 0; trail = []; }
+          draw();
+          requestAnimationFrame(loop);
+        }
+        function start() { if (playing) requestAnimationFrame(loop); }
+        btnPlay.addEventListener("click", function () {
+          playing = !playing;
+          btnPlay.textContent = playing ? "⏸ 暂停" : "▶ 播放";
+          start();
+        });
+        document.getElementById("btnRe2").addEventListener("click", function () { t = 0; trail = []; draw(); });
+        var mA = document.getElementById("modeA"), mB = document.getElementById("modeB"), note = document.getElementById("modeNote");
+        mA.addEventListener("click", function () {
+          mode = "A"; mA.classList.add("on"); mB.classList.remove("on");
+          note.textContent = "分法甲:水平方向没有力 → vₓ 恒为 6.0 m/s;竖直方向只有重力 → v_y 从 0 均匀增大。两个分运动各自独立、各自简单。";
+          draw();
+        });
+        mB.addEventListener("click", function () {
+          mode = "B"; mB.classList.add("on"); mA.classList.remove("on");
+          note.textContent = "分法乙:重力在两个斜方向上都有分量,两个分量同时都在变,还此消彼长。平行四边形法则照样成立、答案照样对——只是算起来自找麻烦。";
+          draw();
+        });
+        draw(); start();
+      })();
+      (function () {
+        var cv = document.getElementById("cv3");
+        var W = 640, H = 450;
+        var ctx = setupCanvas(cv, W, H);
+        var WALL = 90, GROUND = 380, Lpx = 320, LM = 3.2;
+        var theta = 55 * Math.PI / 180;
+        var vB = 1.0;
+        var playing = false, breaking = false, last = null;
+        var yAbad = null;
+        var btnPlay = document.getElementById("btnPlay3");
+        var btnBreak = document.getElementById("btnBreak");
+        var thSlider = document.getElementById("theta"), thOut = document.getElementById("thOut");
+        var vbSlider = document.getElementById("vb"), vbOut = document.getElementById("vbOut");
+        var note = document.getElementById("breakNote");
+        var NOTE_OK = note.innerHTML;
+        function geom() {
+          var xB = Lpx * Math.cos(theta);
+          var yA = breaking && yAbad != null ? yAbad : Lpx * Math.sin(theta);
+          return { xB: xB, yA: yA, len: Math.hypot(xB, yA) };
+        }
+        function draw() {
+          var ink = cssVar("--ink"), soft = cssVar("--ink-soft"),
+              red = cssVar("--red"), blue = cssVar("--blue"), teal = cssVar("--teal"),
+              line = cssVar("--line");
+          ctx.clearRect(0, 0, W, H);
+          var g = geom();
+          var Bx = WALL + g.xB, By = GROUND;
+          var Ax = WALL, Ay = GROUND - g.yA;
+          var vA = vB / Math.tan(theta);
+          var vAdraw = breaking ? vA * 0.55 : vA;
+          ctx.fillStyle = line;
+          ctx.fillRect(WALL - 8, 30, 8, GROUND - 30);
+          ctx.fillRect(30, GROUND, W - 50, 5);
+          for (var i = 0; i < 12; i++) {
+            ctx.beginPath(); ctx.moveTo(WALL - 8, 44 + i * 30); ctx.lineTo(WALL - 20, 32 + i * 30);
+            ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke();
+          }
+          label(ctx, "墙", WALL - 34, 60, soft, 13);
+          ctx.strokeStyle = soft; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(Bx, By, 44, Math.PI, Math.PI + theta); ctx.stroke();
+          label(ctx, "θ", Bx - 56, By - 16, soft, 14);
+          ctx.strokeStyle = ink; ctx.lineWidth = 9; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Bx, By); ctx.stroke();
+          ctx.strokeStyle = soft; ctx.lineWidth = 2;
+          for (var k = 1; k <= 5; k++) {
+            var fx = Ax + (Bx - Ax) * k / 6, fy = Ay + (By - Ay) * k / 6;
+            var dx = (By - Ay), dy = -(Bx - Ax), dl = Math.hypot(dx, dy);
+            ctx.beginPath();
+            ctx.moveTo(fx - dx / dl * 13, fy - dy / dl * 13);
+            ctx.lineTo(fx + dx / dl * 13, fy + dy / dl * 13);
+            ctx.stroke();
+          }
+          ctx.fillStyle = blue; ctx.beginPath(); ctx.arc(Ax, Ay, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = teal; ctx.beginPath(); ctx.arc(Bx, By, 8, 0, Math.PI * 2); ctx.fill();
+          label(ctx, "A", Ax - 24, Ay - 4, blue, 16);
+          label(ctx, "B", Bx + 4, By + 22, teal, 16);
+          var VS = 52;
+          arrow(ctx, Bx, By - 16, Bx + vB * VS, By - 16, teal, 4);
+          label(ctx, "v_B", Bx + vB * VS + 8, By - 16, teal, 14);
+          arrow(ctx, Ax + 16, Ay, Ax + 16, Ay + vAdraw * VS, blue, 4);
+          label(ctx, "v_A", Ax + 24, Ay + vAdraw * VS + 6, blue, 14);
+          var ux = (Ax - Bx) / g.len, uy = (Ay - By) / g.len;
+          var projB = vB * Math.cos(theta);
+          var projA = vAdraw * Math.sin(theta);
+          var off = 20, ox = -uy * off, oy = ux * off;
+          arrow(ctx, Bx + ox, By + oy, Bx + ox - projB * VS * Math.cos(theta) * 1, By + oy - projB * VS * Math.sin(theta), teal, 3);
+          arrow(ctx, Ax + ox, Ay + oy, Ax + ox + projA * VS * Math.cos(theta), Ay + oy + projA * VS * Math.sin(theta), blue, 3);
+          label(ctx, "沿杆投影", Bx - 150, By - 64, soft, 12.5);
+          var lenM = g.len / Lpx * LM;
+          document.getElementById("rVA").textContent = vAdraw.toFixed(2) + " m/s";
+          document.getElementById("rVB").textContent = vB.toFixed(2) + " m/s";
+          var rL = document.getElementById("rL");
+          rL.textContent = lenM.toFixed(2) + " m";
+          rL.className = breaking ? "eq-bad" : "";
+          var omega = vB / (LM * Math.sin(theta));
+          document.getElementById("rW").textContent = breaking ? "—" : omega.toFixed(2) + " rad/s";
+          var maxP = 2.4;
+          document.getElementById("barA").style.width = Math.min(100, projA / maxP * 100) + "%";
+          document.getElementById("barB").style.width = Math.min(100, projB / maxP * 100) + "%";
+          document.getElementById("barAv").textContent = projA.toFixed(2);
+          document.getElementById("barBv").textContent = projB.toFixed(2);
+          document.getElementById("barA").style.background = breaking ? cssVar("--red") : cssVar("--blue)";
+        }
+        cv._redraw = draw;
+        function syncThetaUI() {
+          thSlider.value = (theta * 180 / Math.PI).toFixed(1);
+          thOut.textContent = Math.round(theta * 180 / Math.PI) + "°";
+        }
+        function loop(ts) {
+          if (!playing) { last = null; return; }
+          if (last == null) last = ts;
+          var dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+          var dth = vB / (LM * Math.sin(theta)) * dt;
+          theta -= dth * 0.55;
+          if (breaking) {
+            if (yAbad == null) yAbad = Lpx * Math.sin(theta + dth * 0.55);
+            yAbad -= (vB / Math.tan(theta)) * 0.55 * (Lpx / LM) * dt * 0.55;
+            if (yAbad < 30) yAbad = 30;
+          }
+          if (theta < 0.30) { theta = 0.30; playing = false; btnPlay.textContent = "▶ 播放滑落"; }
+          syncThetaUI(); draw();
+          if (playing) requestAnimationFrame(loop);
+        }
+        btnPlay.addEventListener("click", function () {
+          if (!playing && theta <= 0.31) theta = 55 * Math.PI / 180;
+          playing = !playing;
+          btnPlay.textContent = playing ? "⏸ 暂停" : "▶ 播放滑落";
+          if (playing) requestAnimationFrame(loop);
+        });
+        document.getElementById("btnRe3").addEventListener("click", function () {
+          theta = 55 * Math.PI / 180; yAbad = null; playing = false;
+          btnPlay.textContent = "▶ 播放滑落"; syncThetaUI(); draw();
+        });
+        btnBreak.addEventListener("click", function () {
+          breaking = !breaking;
+          btnBreak.classList.toggle("on", breaking);
+          btnBreak.textContent = breaking ? "✓ 恢复刚性(沿杆分量相等)" : "⚠ 破坏实验:让沿杆分量不等";
+          if (breaking) {
+            yAbad = Lpx * Math.sin(theta);
+            note.innerHTML = "<b style='color:var(--red)'>看长度读数:</b>现在强行让 A 只以正确速度的 55% 下滑,沿杆投影不再相等——差出来的部分只能靠梯子自己<b>被拉长</b>来补。L 正在偏离 3.20 m。现实中刚性杆补不了,所以这种运动根本不可能发生。这就是约束的含义。";
+            if (!playing) { playing = true; btnPlay.textContent = "⏸ 暂停"; requestAnimationFrame(loop); }
+          } else {
+            yAbad = null; note.innerHTML = NOTE_OK;
+          }
+          draw();
+        });
+        vbSlider.addEventListener("input", function () {
+          vB = parseFloat(vbSlider.value);
+          vbOut.textContent = vB.toFixed(1) + " m/s"; draw();
+        });
+        thSlider.addEventListener("input", function () {
+          theta = parseFloat(thSlider.value) * Math.PI / 180;
+          thOut.textContent = Math.round(parseFloat(thSlider.value)) + "°";
+          if (breaking) yAbad = Lpx * Math.sin(theta);
+          draw();
+        });
+        syncThetaUI(); draw();
+      })();
+      document.querySelectorAll(".quiz .reveal").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var ans = btn.parentElement.querySelector(".ans");
+          var show = ans.classList.toggle("show");
+          btn.textContent = show ? "收起答案" : "看答案";
+        });
+      });
+    </script>
+  </body>
+</html>
